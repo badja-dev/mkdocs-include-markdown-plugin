@@ -228,6 +228,22 @@ sequences like `\n` to match against newlines.
 - <a name="include_encoding" href="#include_encoding">#</a>
   **encoding** (_'utf-8'_): Specify the encoding of the included file.
   If not defined `'utf-8'` will be used.
+- <a name="include_replace" href="#include_replace">#</a>
+  **replace**: Replaces text in the included content. This translates a JSON
+  string to a dict where the keys are replaced by the values.
+- <a name="include_replace-tags" href="#include_replace-tags">#</a>
+  **replace-tags**: Replaces text between tags in the included content. This
+  translates a JSON string to a dict where the keys are the tags to be
+  replaced by the values. A tag of `"test"` will replace text surrounded by
+  two instances of `<!--test-->`.
+- <a name="include_exclude-tags" href="#include_exclude-tags">#</a>
+  **exclude-tags**: Excludes text between tags in the included content. This
+  is a `|` separated string of tags to exclude. A tag of `"test"` will ignore
+  text surrounded by two instances of `<!--test-->`.
+- <a name="include_include-tags" href="#include_include-tags">#</a>
+  **include-tags**: Includes only the text between tags in the included
+  content. This is a `|` separated string of tags to include. A tag of
+  `"test"` looks for text surrounded by two instances of `<!--test-->`.
 
 <!-- mdpo-disable-next-line -->
 

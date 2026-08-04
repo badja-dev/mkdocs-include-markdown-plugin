@@ -505,6 +505,25 @@ def exclude_tags(content: str, exclude_list: list) -> str:
     return content
 
 
+def include_tags(content: str, include_list: list) -> str:
+    """Keep only text found between `<!--tag-->...<!--tag-->` markers."""
+    final_content = ''
+    while '<!--' in content:
+        result = re.search(r'(<!--.*?-->)(.*)', content, flags=re.DOTALL)
+        marker = result.group(1)
+        content = result.group(2)
+        result = re.search(fr'(.*?){marker}(.*)', content, flags=re.DOTALL)
+        if not result:
+            continue
+        included = result.group(1)
+        content = result.group(2)
+        if marker[4:-3] in include_list:
+            if final_content:
+                final_content += '\n'
+            final_content += included.removeprefix('\n').removesuffix('\n')
+    return final_content
+
+
 def filter_paths(
         filepaths: Iterator[str] | list[str],
         ignore_paths: list[str],

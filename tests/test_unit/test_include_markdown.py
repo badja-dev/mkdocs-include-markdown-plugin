@@ -837,6 +837,19 @@ Content to include
             [],
             id='exclude-tags-option',
         ),
+
+        # Include-tags option
+        pytest.param(
+            '''{%
+  include-markdown "{filepath}" include-tags="wanted"
+%}
+''',
+            'Ignore me <!--wanted-->Keep me<!--wanted--> ignore this too',
+            '''Keep me
+''',
+            [],
+            id='include-tags-option',
+        ),
     ),
 )
 def test_include_markdown(
