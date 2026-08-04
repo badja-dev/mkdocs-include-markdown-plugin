@@ -73,6 +73,7 @@ def get_file_content(  # noqa: PLR0913, PLR0915
         files_watcher: FilesWatcher | None = None,
         http_cache: Cache | None = None,
         replace_super: dict | None = None,
+        replace_tags_super: dict | None = None,
 ) -> str:
     """Return the content of the file to include."""
     if settings.exclude:
@@ -258,6 +259,35 @@ def get_file_content(  # noqa: PLR0913, PLR0915
             if replace_super:
                 replace = {**replace, **replace_super}
 
+        replace_tags = defaults['replace-tags']
+        if 'replace-tags' in used_arguments:
+            replace_tags_match = ARGUMENT_REGEXES['replace-tags']().search(
+                arguments_string,
+            )
+            replace_tags_ = parse_string_argument(replace_tags_match)
+            if replace_tags_ is None:
+                location = process.file_lineno_message(
+                    page_src_path, docs_dir, directive_lineno(),
+                )
+                raise PluginError(
+                    "Invalid empty 'replace-tags' argument in 'include'"
+                    f' directive at {location}',
+                )
+            try:
+                replace_tags = json.loads(replace_tags_, strict=False)
+                if not isinstance(replace_tags, dict):
+                    raise ValueError(f'object not a dictionary {replace_tags}')
+            except ValueError as e:
+                location = process.file_lineno_message(
+                    page_src_path, docs_dir, directive_lineno(),
+                )
+                raise PluginError(
+                    "Invalid 'replace-tags' argument in 'include'"
+                    f' directive at {location}: {e}',
+                ) from e
+            if replace_tags_super:
+                replace_tags = {**replace_tags, **replace_tags_super}
+
         encoding = defaults['encoding']
         if 'encoding' in used_arguments:
             encoding_match = ARGUMENT_REGEXES['encoding']().search(
@@ -321,6 +351,10 @@ def get_file_content(  # noqa: PLR0913, PLR0915
                 new_text_to_include = process.replace_text(
                     new_text_to_include, replace,
                 )
+            if replace_tags:
+                new_text_to_include = process.replace_tags(
+                    new_text_to_include, replace_tags,
+                )
 
             # nested includes
             if bool_options['recursive'].value:
@@ -334,11 +368,16 @@ def get_file_content(  # noqa: PLR0913, PLR0915
                     files_watcher=files_watcher,
                     http_cache=http_cache,
                     replace_super=replace,
+                    replace_tags_super=replace_tags,
                 )
 
             if replace:
                 new_text_to_include = process.replace_text(
                     new_text_to_include, replace,
+                )
+            if replace_tags:
+                new_text_to_include = process.replace_tags(
+                    new_text_to_include, replace_tags,
                 )
 
             # trailing newlines right stripping
@@ -555,6 +594,35 @@ def get_file_content(  # noqa: PLR0913, PLR0915
             if replace_super:
                 replace = {**replace, **replace_super}
 
+        replace_tags = defaults['replace-tags']
+        if 'replace-tags' in used_arguments:
+            replace_tags_match = ARGUMENT_REGEXES['replace-tags']().search(
+                arguments_string,
+            )
+            replace_tags_ = parse_string_argument(replace_tags_match)
+            if replace_tags_ is None:
+                location = process.file_lineno_message(
+                    page_src_path, docs_dir, directive_lineno(),
+                )
+                raise PluginError(
+                    "Invalid empty 'replace-tags' argument in"
+                    f" 'include-markdown' directive at {location}",
+                )
+            try:
+                replace_tags = json.loads(replace_tags_, strict=False)
+                if not isinstance(replace_tags, dict):
+                    raise ValueError(f'object not a dictionary {replace_tags}')
+            except ValueError as e:
+                location = process.file_lineno_message(
+                    page_src_path, docs_dir, directive_lineno(),
+                )
+                raise PluginError(
+                    "Invalid 'replace-tags' argument in 'include-markdown'"
+                    f' directive at {location}: {e}',
+                ) from e
+            if replace_tags_super:
+                replace_tags = {**replace_tags, **replace_tags_super}
+
         encoding = defaults['encoding']
         if 'encoding' in used_arguments:
             encoding_match = ARGUMENT_REGEXES['encoding']().search(
@@ -664,6 +732,10 @@ def get_file_content(  # noqa: PLR0913, PLR0915
                 new_text_to_include = process.replace_text(
                     new_text_to_include, replace,
                 )
+            if replace_tags:
+                new_text_to_include = process.replace_tags(
+                    new_text_to_include, replace_tags,
+                )
 
             # nested includes
             if bool_options['recursive'].value:
@@ -677,11 +749,16 @@ def get_file_content(  # noqa: PLR0913, PLR0915
                     files_watcher=files_watcher,
                     http_cache=http_cache,
                     replace_super=replace,
+                    replace_tags_super=replace_tags,
                 )
 
             if replace:
                 new_text_to_include = process.replace_text(
                     new_text_to_include, replace,
+                )
+            if replace_tags:
+                new_text_to_include = process.replace_tags(
+                    new_text_to_include, replace_tags,
                 )
 
             # trailing newlines right stripping
@@ -816,6 +893,7 @@ def on_page_markdown(
             'end': config.end,
             'order': config.order,
             'replace': config.replace,
+            'replace-tags': config.replace_tags,
         },
         Settings(
             exclude=config.exclude,

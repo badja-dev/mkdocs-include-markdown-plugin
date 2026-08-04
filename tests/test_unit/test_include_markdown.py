@@ -811,6 +811,19 @@ Content to include
             [],
             id='replace-option',
         ),
+
+        # Replace-tags option
+        pytest.param(
+            '''{%
+  include-markdown "{filepath}" replace-tags='{"greeting": "Howdy"}'
+%}
+''',
+            'Before <!--greeting-->Hello<!--greeting--> After',
+            '''Before Howdy After
+''',
+            [],
+            id='replace-tags-option',
+        ),
     ),
 )
 def test_include_markdown(
