@@ -52,6 +52,7 @@ if TYPE_CHECKING:  # pragma: no cover
             'order': str,
             'replace': dict | None,
             'replace-tags': dict | None,
+            'exclude-tags': list | None,
         },
     )
 
@@ -111,6 +112,7 @@ ARGUMENT_REGEXES = {
     'order': functools.partial(str_arg, 'order'),
     'replace': functools.partial(str_arg, 'replace'),
     'replace-tags': functools.partial(str_arg, 'replace-tags'),
+    'exclude-tags': functools.partial(str_arg, 'exclude-tags'),
 
     # bool
     'comments': functools.partial(arg, 'comments'),

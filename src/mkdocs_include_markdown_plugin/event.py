@@ -288,6 +288,22 @@ def get_file_content(  # noqa: PLR0913, PLR0915
             if replace_tags_super:
                 replace_tags = {**replace_tags, **replace_tags_super}
 
+        exclude_tags = defaults['exclude-tags']
+        if 'exclude-tags' in used_arguments:
+            exclude_tags_match = ARGUMENT_REGEXES['exclude-tags']().search(
+                arguments_string,
+            )
+            exclude_tags_ = parse_string_argument(exclude_tags_match)
+            if exclude_tags_ is None:
+                location = process.file_lineno_message(
+                    page_src_path, docs_dir, directive_lineno(),
+                )
+                raise PluginError(
+                    "Invalid empty 'exclude-tags' argument in 'include'"
+                    f' directive at {location}',
+                )
+            exclude_tags = exclude_tags_.split('|')
+
         encoding = defaults['encoding']
         if 'encoding' in used_arguments:
             encoding_match = ARGUMENT_REGEXES['encoding']().search(
@@ -355,7 +371,6 @@ def get_file_content(  # noqa: PLR0913, PLR0915
                 new_text_to_include = process.replace_tags(
                     new_text_to_include, replace_tags,
                 )
-
             # nested includes
             if bool_options['recursive'].value:
                 new_text_to_include = get_file_content(
@@ -378,6 +393,10 @@ def get_file_content(  # noqa: PLR0913, PLR0915
             if replace_tags:
                 new_text_to_include = process.replace_tags(
                     new_text_to_include, replace_tags,
+                )
+            if exclude_tags:
+                new_text_to_include = process.exclude_tags(
+                    new_text_to_include, exclude_tags,
                 )
 
             # trailing newlines right stripping
@@ -623,6 +642,22 @@ def get_file_content(  # noqa: PLR0913, PLR0915
             if replace_tags_super:
                 replace_tags = {**replace_tags, **replace_tags_super}
 
+        exclude_tags = defaults['exclude-tags']
+        if 'exclude-tags' in used_arguments:
+            exclude_tags_match = ARGUMENT_REGEXES['exclude-tags']().search(
+                arguments_string,
+            )
+            exclude_tags_ = parse_string_argument(exclude_tags_match)
+            if exclude_tags_ is None:
+                location = process.file_lineno_message(
+                    page_src_path, docs_dir, directive_lineno(),
+                )
+                raise PluginError(
+                    "Invalid empty 'exclude-tags' argument in"
+                    f" 'include-markdown' directive at {location}",
+                )
+            exclude_tags = exclude_tags_.split('|')
+
         encoding = defaults['encoding']
         if 'encoding' in used_arguments:
             encoding_match = ARGUMENT_REGEXES['encoding']().search(
@@ -736,7 +771,6 @@ def get_file_content(  # noqa: PLR0913, PLR0915
                 new_text_to_include = process.replace_tags(
                     new_text_to_include, replace_tags,
                 )
-
             # nested includes
             if bool_options['recursive'].value:
                 new_text_to_include = get_file_content(
@@ -759,6 +793,10 @@ def get_file_content(  # noqa: PLR0913, PLR0915
             if replace_tags:
                 new_text_to_include = process.replace_tags(
                     new_text_to_include, replace_tags,
+                )
+            if exclude_tags:
+                new_text_to_include = process.exclude_tags(
+                    new_text_to_include, exclude_tags,
                 )
 
             # trailing newlines right stripping
@@ -894,6 +932,7 @@ def on_page_markdown(
             'order': config.order,
             'replace': config.replace,
             'replace-tags': config.replace_tags,
+            'exclude-tags': config.exclude_tags,
         },
         Settings(
             exclude=config.exclude,

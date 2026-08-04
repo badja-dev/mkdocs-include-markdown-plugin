@@ -824,6 +824,19 @@ Content to include
             [],
             id='replace-tags-option',
         ),
+
+        # Exclude-tags option
+        pytest.param(
+            '''{%
+  include-markdown "{filepath}" exclude-tags="secret"
+%}
+''',
+            'Before <!--secret-->Hidden<!--secret--> After',
+            '''Before  After
+''',
+            [],
+            id='exclude-tags-option',
+        ),
     ),
 )
 def test_include_markdown(
