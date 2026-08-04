@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import functools
 import html
+import json
 import os
 import re
 import textwrap
@@ -71,6 +72,7 @@ def get_file_content(  # noqa: PLR0913, PLR0915
         cumulative_heading_offset: int = 0,
         files_watcher: FilesWatcher | None = None,
         http_cache: Cache | None = None,
+        replace_super: dict | None = None,
 ) -> str:
     """Return the content of the file to include."""
     if settings.exclude:
@@ -227,6 +229,35 @@ def get_file_content(  # noqa: PLR0913, PLR0915
                     f' {location}',
                 )
 
+        replace = defaults['replace']
+        if 'replace' in used_arguments:
+            replace_match = ARGUMENT_REGEXES['replace']().search(
+                arguments_string,
+            )
+            replace_ = parse_string_argument(replace_match)
+            if replace_ is None:
+                location = process.file_lineno_message(
+                    page_src_path, docs_dir, directive_lineno(),
+                )
+                raise PluginError(
+                    "Invalid empty 'replace' argument in 'include'"
+                    f' directive at {location}',
+                )
+            try:
+                replace = json.loads(replace_, strict=False)
+                if not isinstance(replace, dict):
+                    raise ValueError(f'object not a dictionary {replace}')
+            except ValueError as e:
+                location = process.file_lineno_message(
+                    page_src_path, docs_dir, directive_lineno(),
+                )
+                raise PluginError(
+                    "Invalid 'replace' argument in 'include'"
+                    f' directive at {location}: {e}',
+                ) from e
+            if replace_super:
+                replace = {**replace, **replace_super}
+
         encoding = defaults['encoding']
         if 'encoding' in used_arguments:
             encoding_match = ARGUMENT_REGEXES['encoding']().search(
@@ -286,6 +317,11 @@ def get_file_content(  # noqa: PLR0913, PLR0915
                     if expected_but_any_found[i] and not expected_not_found[i]:
                         expected_but_any_found[i] = False
 
+            if replace:
+                new_text_to_include = process.replace_text(
+                    new_text_to_include, replace,
+                )
+
             # nested includes
             if bool_options['recursive'].value:
                 new_text_to_include = get_file_content(
@@ -297,6 +333,12 @@ def get_file_content(  # noqa: PLR0913, PLR0915
                     settings,
                     files_watcher=files_watcher,
                     http_cache=http_cache,
+                    replace_super=replace,
+                )
+
+            if replace:
+                new_text_to_include = process.replace_text(
+                    new_text_to_include, replace,
                 )
 
             # trailing newlines right stripping
@@ -484,6 +526,35 @@ def get_file_content(  # noqa: PLR0913, PLR0915
                     f' directive at {location}',
                 )
 
+        replace = defaults['replace']
+        if 'replace' in used_arguments:
+            replace_match = ARGUMENT_REGEXES['replace']().search(
+                arguments_string,
+            )
+            replace_ = parse_string_argument(replace_match)
+            if replace_ is None:
+                location = process.file_lineno_message(
+                    page_src_path, docs_dir, directive_lineno(),
+                )
+                raise PluginError(
+                    "Invalid empty 'replace' argument in 'include-markdown'"
+                    f' directive at {location}',
+                )
+            try:
+                replace = json.loads(replace_, strict=False)
+                if not isinstance(replace, dict):
+                    raise ValueError(f'object not a dictionary {replace}')
+            except ValueError as e:
+                location = process.file_lineno_message(
+                    page_src_path, docs_dir, directive_lineno(),
+                )
+                raise PluginError(
+                    "Invalid 'replace' argument in 'include-markdown'"
+                    f' directive at {location}: {e}',
+                ) from e
+            if replace_super:
+                replace = {**replace, **replace_super}
+
         encoding = defaults['encoding']
         if 'encoding' in used_arguments:
             encoding_match = ARGUMENT_REGEXES['encoding']().search(
@@ -589,6 +660,11 @@ def get_file_content(  # noqa: PLR0913, PLR0915
                     if expected_but_any_found[i] and not expected_not_found[i]:
                         expected_but_any_found[i] = False
 
+            if replace:
+                new_text_to_include = process.replace_text(
+                    new_text_to_include, replace,
+                )
+
             # nested includes
             if bool_options['recursive'].value:
                 new_text_to_include = get_file_content(
@@ -600,6 +676,12 @@ def get_file_content(  # noqa: PLR0913, PLR0915
                     settings,
                     files_watcher=files_watcher,
                     http_cache=http_cache,
+                    replace_super=replace,
+                )
+
+            if replace:
+                new_text_to_include = process.replace_text(
+                    new_text_to_include, replace,
                 )
 
             # trailing newlines right stripping
@@ -733,6 +815,7 @@ def on_page_markdown(
             'start': config.start,
             'end': config.end,
             'order': config.order,
+            'replace': config.replace,
         },
         Settings(
             exclude=config.exclude,

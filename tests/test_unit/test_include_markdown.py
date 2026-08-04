@@ -798,6 +798,19 @@ Content to include
             [],
             id='placeholder-collision',
         ),
+
+        # Replace option
+        pytest.param(
+            '''{%
+  include-markdown "{filepath}" replace='{"FOO": "bar"}'
+%}
+''',
+            'Hello FOO, FOO is here.',
+            '''Hello bar, bar is here.
+''',
+            [],
+            id='replace-option',
+        ),
     ),
 )
 def test_include_markdown(

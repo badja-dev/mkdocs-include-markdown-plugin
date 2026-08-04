@@ -23,6 +23,7 @@ class PluginConfig(Config):  # noqa: D101
     order = MkType(str, default='alpha-path')
     start = Optional(MkType(str))
     end = Optional(MkType(str))
+    replace = Optional(MkType(str))
     exclude = ListOfItems(MkType(str), default=[])
     cache = MkType(int, default=0)
     cache_dir = MkType(str, default='')
